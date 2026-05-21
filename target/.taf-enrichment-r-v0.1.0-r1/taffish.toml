@@ -1,0 +1,47 @@
+[package]
+name = "enrichment-r"
+kind = "tool"
+version = "0.1.0"
+release = 1
+license = "Apache-2.0"
+main = "src/main.taf"
+
+[repository]
+url = "https://github.com/taffish/enrichment-r"
+
+[meta]
+domain = "bio"
+categories = ["enrichment", "gene-set-analysis", "R", "Bioconductor", "omics"]
+keywords = ["enrichment-r", "ORA", "GSEA", "GMT", "clusterProfiler", "fgsea", "enrichplot", "Bioconductor", "RNA-seq"]
+description = "Offline R/Bioconductor runtime and CLI for GMT-based over-representation analysis, GSEA, plots, tables, and provenance."
+
+[command]
+name = "taf-enrichment-r"
+
+[runtime]
+pipe = true
+command_mode = true
+
+[container]
+image = "ghcr.io/taffish/enrichment-r:0.1.0-r1"
+dockerfile = "docker/Dockerfile"
+build_platforms = "linux/amd64,linux/arm64"
+
+[upstream]
+name = "TAFFISH enrichment-r runtime"
+type = "first-party"
+repo = "taffish/enrichment-r"
+homepage = "https://github.com/taffish/enrichment-r"
+version = "0.1.0"
+license = "Apache-2.0"
+description = "TAFFISH-maintained offline enrichment analysis runtime composed from version-pinned R, Bioconductor, and CRAN packages."
+components = "R 4.5.3; clusterProfiler 4.18.4; enrichplot 1.30.4; fgsea 1.36.2; DOSE 4.4.0; AnnotationDbi 1.72.0; GO.db 3.22.0; KEGGREST 1.50.0; GSEABase 1.72.0; ggplot2 4.0.3; jsonlite 2.0.0; data.table 1.17.8"
+citation = "Wu T et al. clusterProfiler 4.0: A universal enrichment tool for interpreting omics data. The Innovation. 2021;2(3):100141. Korotkevich G et al. Fast gene set enrichment analysis."
+doi = "10.1016/j.xinn.2021.100141"
+watch = "manual"
+
+[smoke]
+backend = "docker"
+timeout = 300
+exist = ["enrichment-r-run", "enrichment-r-versions", "R", "Rscript"]
+test = ["enrichment-r-run --version | grep -Fx 'enrichment-r 0.1.0' >/dev/null && enrichment-r-run --help | grep -F 'Offline ORA and GSEA runtime' >/dev/null && enrichment-r-versions | grep -F 'clusterProfiler' >/dev/null && Rscript -e \"pkgs <- c('clusterProfiler','enrichplot','fgsea','DOSE','AnnotationDbi','GO.db','KEGGREST','GSEABase','ggplot2','jsonlite','data.table'); invisible(lapply(pkgs, library, character.only=TRUE)); stopifnot(as.character(packageVersion('clusterProfiler')) == '4.18.4'); stopifnot(as.character(packageVersion('fgsea')) == '1.36.2')\"", "tmp=/tmp/taf-enrichment-r-ora-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; printf 'gene_id\\nA\\nB\\nC\\n' > gene_list.tsv && printf 'gene_id\\nA\\nB\\nC\\nD\\nE\\nF\\nG\\nH\\nI\\nJ\\n' > background.tsv && printf 'set_alpha\\tAlpha pathway\\tA\\tB\\tC\\tD\\nset_beta\\tBeta pathway\\tE\\tF\\tG\\tH\\nset_gamma\\tGamma pathway\\tA\\tE\\tI\\tJ\\n' > gene_sets.gmt && enrichment-r-run --gene-list gene_list.tsv --gene-sets gene_sets.gmt --background background.tsv --outdir out --min-size 1 --max-size 20 --top-n 5 && test -s out/ora_results.tsv && test -s out/dotplot.pdf && test -s out/dotplot.png && test -s out/run.manifest.json && grep -F 'set_alpha' out/ora_results.tsv >/dev/null && grep -F 'ora_result_count' out/enrichment_summary.tsv >/dev/null", "tmp=/tmp/taf-enrichment-r-gsea-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; printf 'gene_id\\tscore\\nA\\t3\\nB\\t2\\nC\\t1\\nD\\t-1\\nE\\t-2\\nF\\t-3\\nG\\t-4\\nH\\t-5\\n' > ranked_genes.tsv && printf 'set_alpha\\tAlpha pathway\\tA\\tB\\tC\\tD\\nset_beta\\tBeta pathway\\tE\\tF\\tG\\tH\\nset_gamma\\tGamma pathway\\tA\\tE\\tI\\tJ\\n' > gene_sets.gmt && enrichment-r-run --ranked-genes ranked_genes.tsv --gene-sets gene_sets.gmt --outdir out --min-size 1 --max-size 20 --top-n 5 && test -s out/gsea_results.tsv && test -s out/dotplot.pdf && test -s out/dotplot.png && test -s out/versions.tsv && grep -F 'set_beta' out/gsea_results.tsv >/dev/null && grep -F 'fgsea' out/versions.tsv >/dev/null", "tmp=/tmp/taf-enrichment-r-combined-$$; rm -rf \"$tmp\"; mkdir -p \"$tmp\"; cd \"$tmp\"; printf 'gene_id\\nA\\nB\\nC\\n' > gene_list.tsv && printf 'gene_id\\tscore\\nA\\t3\\nB\\t2\\nC\\t1\\nD\\t-1\\nE\\t-2\\nF\\t-3\\nG\\t-4\\nH\\t-5\\n' > ranked_genes.tsv && printf 'gene_id\\nA\\nB\\nC\\nD\\nE\\nF\\nG\\nH\\nI\\nJ\\n' > background.tsv && printf 'set_alpha\\tAlpha pathway\\tA\\tB\\tC\\tD\\nset_beta\\tBeta pathway\\tE\\tF\\tG\\tH\\nset_gamma\\tGamma pathway\\tA\\tE\\tI\\tJ\\n' > gene_sets.gmt && enrichment-r-run --gene-list gene_list.tsv --ranked-genes ranked_genes.tsv --gene-sets gene_sets.gmt --background background.tsv --outdir out --min-size 1 --max-size 20 --top-n 5 && test -s out/ora_results.tsv && test -s out/gsea_results.tsv && test -s out/enrichment_summary.tsv && test -s out/run.manifest.json && grep -F 'set_alpha' out/ora_results.tsv >/dev/null && grep -F 'set_beta' out/gsea_results.tsv >/dev/null && grep -F 'background_source' out/enrichment_summary.tsv >/dev/null"]

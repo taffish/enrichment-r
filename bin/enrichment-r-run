@@ -1,0 +1,2 @@
+#!/bin/sh
+Rscript /opt/enrichment-r/R/enrichment_cli.R "$@"
