@@ -2,9 +2,14 @@
 
 Test a gene list or ranked genes against local GMT gene sets and review the enrichment tables and plots.
 
-> If you use TAFFISH in your research, please [cite the TAFFISH paper](https://doi.org/10.1093/bioinformatics/btag825).
+[TAFFISH](https://taffish.com) assembles and maintains the enrichment-r environment. The bundled components are developed by their respective authors.
 
-**TAFFISH Tool** · `enrichment-r` · `0.1.0-r1` · [TAFFISH Hub](https://taffish.github.io/en/apps/enrichment-r/0.1.0-r1/)
+> If you find TAFFISH useful in your research, please [cite our paper](https://doi.org/10.1093/bioinformatics/btag825).
+
+**TAFFISH Tool** · `enrichment-r` · `0.1.0-r1`
+
+📖 **Documentation** — Find installation instructions and package help on [TAFFISH Hub](https://taffish.github.io/en/apps/enrichment-r/0.1.0-r1/).\
+📦 **Container images** — Available on [Docker Hub](https://hub.docker.com/r/taffish/enrichment-r) and [GHCR](https://github.com/taffish/enrichment-r/pkgs/container/enrichment-r).
 
 **[Installation](#installation) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
